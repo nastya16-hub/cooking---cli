@@ -21,3 +21,6 @@ data/output.*
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Profiling
+*.prof
