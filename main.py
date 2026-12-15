@@ -1,9 +1,9 @@
 """Главный модуль командной строки CookingCLI."""
 
 import argparse
-import logging
 import sys
 from pathlib import Path
+from cookingcli.logger import setup_logging
 
 from cookingcli import (
     create_slicer,
@@ -12,17 +12,7 @@ from cookingcli import (
     CookingPipeline,
 )
 
-def setup_logging(data_dir: Path) -> None:
-    """Настраивает запись логов в файл app.log."""
-    data_dir.mkdir(parents=True, exist_ok=True)
 
-    logging.basicConfig(
-        filename=data_dir / "app.log",
-        level=logging.INFO,
-        format="%(asctime)s - %(levelname)s - %(message)s",
-        encoding="utf-8",
-        force=True,
-    )
 
 def parse_arguments():
     """Создаёт и обрабатывает аргументы командной строки."""
@@ -65,6 +55,12 @@ def parse_arguments():
         help="Температура нагрева в градусах Цельсия.",
     )
 
+    parser.add_argument(
+    "-v",
+    "--verbose",
+    action="store_true",
+    help="Включить подробное логирование.",
+    )
     return parser.parse_args()
 
 def main() -> int:
@@ -74,12 +70,12 @@ def main() -> int:
     data_dir = Path("data")
 
     try:
-        setup_logging(data_dir)
+        logger = setup_logging(data_dir / "app.log", verbose=args.verbose)
 
         if not args.input.exists():
             message = f"Входной файл не найден: {args.input}"
             print(f"Ошибка: {message}", file=sys.stderr)
-            logging.error(message)
+            logger.error(message)
             return 1
 
         ingredients = [
@@ -90,7 +86,7 @@ def main() -> int:
 
         if not ingredients:
             print("Предупреждение: входной файл пуст.")
-            logging.warning("Входной файл пуст.")
+            logger.warning("Входной файл пуст.")
 
         operations = [
             create_slicer(args.thickness),
@@ -109,20 +105,20 @@ def main() -> int:
         )
 
         print(f"Обработка завершена. Результат сохранён: {args.output}")
-        logging.info("Обработка успешно завершена.")
+        logger.info("Обработка успешно завершена.")
 
         return 0
 
     except PermissionError as error:
         message = f"Недостаточно прав для работы с файлом: {error}"
         print(f"Ошибка: {message}", file=sys.stderr)
-        logging.error(message)
+        logger.error(message)
         return 2
 
     except OSError as error:
         message = f"Ошибка работы с файлами: {error}"
         print(f"Ошибка: {message}", file=sys.stderr)
-        logging.error(message)
+        logger.error(message)
         return 2
 
 if __name__ == "__main__":
