@@ -1,7 +1,10 @@
 """Фабрики функций для обработки ингредиентов."""
 
+from cookingcli.decorators.tools import log_calls
+
 def create_slicer(thickness: float):
     """Создаёт функцию для нарезки ингредиентов."""
+    @log_calls
     def slicer(items):
         return [f"{item}_sliced_{thickness}mm" for item in items]
 
@@ -10,6 +13,7 @@ def create_slicer(thickness: float):
 
 def create_marinator(sauce: str):
     """Создаёт функцию для маринования ингредиентов."""
+    @log_calls
     def marinator(items):
         return [f"{item}_in_{sauce}" for item in items]
 
@@ -18,6 +22,7 @@ def create_marinator(sauce: str):
 
 def create_heater(temperature: int):
     """Создаёт функцию для нагрева ингредиентов."""
+    @log_calls
     def heater(items):
         return [f"{item}_heated_{temperature}C" for item in items]
 
