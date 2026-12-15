@@ -1,6 +1,8 @@
 """Класс конвейера для последовательной обработки ингредиентов."""
 
 from typing import Callable, Iterable, Iterator
+import logging
+logger = logging.getLogger("cookingcli")
 
 class CookingPipeline:
     """Последовательно выполняет операции над ингредиентами."""
@@ -22,8 +24,7 @@ class CookingPipeline:
                 "name",
                 getattr(operation, "__name__", str(operation))
             )
-            print(f"[STEP] {op_name} -> {current}")
-
+            logger.debug("Этап %s -> %s", op_name, current)
         return current
 
     def __len__(self) -> int:
